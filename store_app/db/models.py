@@ -1,6 +1,4 @@
-from unicodedata import category
-
-from database import Base
+from store_app.db.database import Base
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import (String, Integer, DateTime,
                         Enum, ForeignKey, DECIMAL,
@@ -8,6 +6,8 @@ from sqlalchemy import (String, Integer, DateTime,
 from datetime import datetime
 from typing import Optional, List
 from enum import Enum as PyEnum
+from passlib.hash import bcrypt
+
 
 class StatusChoices(str, PyEnum):
     gold = 'gold'
@@ -25,11 +25,16 @@ class Userprofile(Base):
     age: Mapped[int] = mapped_column(Integer)
     phone_number: Mapped[Optional[str]] = mapped_column(String, nullable=True)
     date_registered: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    password: Mapped[str] = mapped_column(String, nullable=False)
     status:  Mapped[StatusChoices] = mapped_column(Enum(StatusChoices), default=StatusChoices.simple)
     owner_product: Mapped[List['Product']] = relationship('Product', back_populates='owner',
                                                           cascade='all, delete-orphan')
     author_rating: Mapped[List['Rating']] = relationship('Rating', back_populates='author',
                                                          cascade='all, delete-orphan')
+
+    def set_password(self, password: str):
+        self.password = bcrypt.hash(password)
+
 
 
 
